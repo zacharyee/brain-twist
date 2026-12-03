@@ -111,7 +111,7 @@ const LEVELS=[
    const ch=add("🐔",50,90,{size:56,drag:true,z:4,drop:c=>{if(c.y<22)win()}});
    setTimer(()=>{let x=car.x+sp*dir;if(x>110)x=-10;car.move(x,50);
      if(!done&&ch.y>36&&ch.y<64&&Math.abs(ch.x-car.x)<10)die("被車撞到了!")},30);}},
-,
+
  {q:"解開密碼鎖 🔒(數一數畫面上的動物)",hints:["上面有貓、狗、魚","密碼依序是 🐱 🐶 🐟 的數量","按 ✅ 確認"],
   build(){
    const r=n=>1+Math.floor(Math.random()*n), code=[r(4),r(4),r(4)], icons=["🐱","🐶","🐟"];
