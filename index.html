@@ -110,7 +110,71 @@ const LEVELS=[
    const car=add("🚗",0,50,{size:60,z:3});let dir=1,sp=1.4;
    const ch=add("🐔",50,90,{size:56,drag:true,z:4,drop:c=>{if(c.y<22)win()}});
    setTimer(()=>{let x=car.x+sp*dir;if(x>110)x=-10;car.move(x,50);
-     if(!done&&ch.y>36&&ch.y<64&&Math.abs(ch.x-car.x)<10)die("被車撞到了!")},30);}}
+     if(!done&&ch.y>36&&ch.y<64&&Math.abs(ch.x-car.x)<10)die("被車撞到了!")},30);}},
+,
+ {q:"解開密碼鎖 🔒(數一數畫面上的動物)",hints:["上面有貓、狗、魚","密碼依序是 🐱 🐶 🐟 的數量","按 ✅ 確認"],
+  build(){
+   const r=n=>1+Math.floor(Math.random()*n), code=[r(4),r(4),r(4)], icons=["🐱","🐶","🐟"];
+   icons.forEach((ic,k)=>{for(let i=0;i<code[k];i++)add(ic,10+Math.random()*80,8+Math.random()*30,{size:34})});
+   const val=[0,0,0];
+   icons.forEach((ic,k)=>{add(ic,25+k*25,56,{size:24});
+    const d=add("0",25+k*25,70,{size:56,style:{background:"#fff",borderRadius:"12px",padding:"4px 14px"},tap:o=>{val[k]=(val[k]+1)%10;o.set(val[k])}})});
+   add("✅",50,90,{size:50,tap:()=>{val.every((v,i)=>v===code[i])?win():(fail("密碼錯誤"),stage.classList.add("shake"),setTimeout(()=>stage.classList.remove("shake"),300))}});}},
+
+ {q:"7 秒內依序點 1 到 6 ⏱️",hints:["數字位置是亂的","先找 1,再找 2…","點錯就失敗"],
+  build(){
+   const em=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣"];let next=0,left=70;
+   const slots=[];for(let r=0;r<3;r++)for(let c=0;c<2;c++)slots.push([30+c*40,22+r*24]);
+   slots.sort(()=>Math.random()-.5);
+   const clock=add("⏱️ 7.0",50,92,{size:24});
+   em.forEach((e,i)=>add(e,slots[i][0],slots[i][1],{size:58,tap:o=>{
+     if(i===next){o.n.style.opacity=.15;o.n.style.pointerEvents="none";next++;if(next===6)win()}else die("點錯順序!")}}));
+   setTimer(()=>{left--;clock.set("⏱️ "+(left/10).toFixed(1));if(left<=0)die("時間到!")},100);}},
+
+ {q:"記住閃爍順序,再照著點 🧠",hints:["先看完整段示範","共 6 步","示範中點擊無效"],
+  build(){
+   const g=window.gen=(window.gen||0)+1,cols=["🟥","🟩","🟦","🟨"],pos=[[30,35],[70,35],[30,70],[70,70]];
+   const seq=Array.from({length:6},()=>Math.floor(Math.random()*4));let busy=true,p=0;
+   const flash=i=>{const n=pads[i].n;n.style.transform="translate(-50%,-50%) scale(1.3)";n.style.filter="brightness(1.6)";
+     setTimeout(()=>{n.style.transform="";n.style.filter=""},350)};
+   const pads=cols.map((c,i)=>add(c,pos[i][0],pos[i][1],{size:90,tap:()=>{
+     if(busy||done)return;flash(i);if(i===seq[p]){p++;if(p===seq.length)win()}else die("順序錯了!")}}));
+   toast("看好順序…");
+   seq.forEach((s,k)=>setTimeout(()=>{if(g===window.gen&&!done)flash(s)},1200+k*700));
+   setTimeout(()=>{if(g===window.gen){busy=false;toast("換你了!")}},1200+seq.length*700);}},
+
+ {q:"雙向車道,讓小雞過去 🐔🚗🚚",hints:["兩條車道,方向相反","卡在中間很危險","找兩台車都離開的空檔"],
+  build(){
+   add("",50,50,{style:{width:"100%",height:"42%",background:"#555",transform:"translate(-50%,-50%)",left:"50%"}});
+   add("🌳",15,10,{size:46});add("🌳",85,10,{size:46});
+   const c1=add("🚗",0,38,{size:56,z:3}),c2=add("🚚",100,62,{size:60,z:3});
+   const s1=1.6+Math.random()*.8,s2=1.1+Math.random()*.7;
+   const ch=add("🐔",50,92,{size:54,drag:true,z:4,drop:c=>{if(c.y<20)win()}});
+   setTimer(()=>{let a=c1.x+s1;if(a>112)a=-12;c1.move(a,38);let b=c2.x-s2;if(b<-12)b=112;c2.move(b,62);
+     if(done)return;
+     if(Math.abs(ch.y-38)<9&&Math.abs(ch.x-c1.x)<10)die("被車撞到了!");
+     if(Math.abs(ch.y-62)<9&&Math.abs(ch.x-c2.x)<11)die("被卡車撞到了!")},30);}},
+
+ {q:"12 秒內點完所有星星,別碰炸彈 ⭐💣",hints:["它們會一直亂跑","炸彈碰到就輸","別點錯"],
+  build(){
+   let stars=6,left=120;const list=[];const clock=add("⏱️ 12.0",50,95,{size:22});
+   const mk=(emoji,isStar)=>{const o=add(emoji,10+Math.random()*80,10+Math.random()*75,{size:46,z:2,tap:t=>{
+       if(isStar){t.remove();list.splice(list.indexOf(t),1);if(--stars===0)win()}else die("💥 踩到炸彈!")}});
+     o.vx=(Math.random()<.5?-1:1)*(.5+Math.random()*.9);o.vy=(Math.random()<.5?-1:1)*(.5+Math.random()*.9);list.push(o)};
+   for(let i=0;i<6;i++)mk("⭐",true);for(let i=0;i<4;i++)mk("💣",false);
+   setTimer(()=>{list.forEach(o=>{let x=o.x+o.vx,y=o.y+o.vy;if(x<6||x>94)o.vx*=-1;if(y<6||y>90)o.vy*=-1;o.move(x,y)})},30);
+   setTimer(()=>{left--;clock.set("⏱️ "+(left/10).toFixed(1));if(left<=0)die("時間到!")},100);}},
+
+ {q:"讓 9 顆燈全部亮起 💡(點一顆會連動上下左右)",hints:["點中間會影響 5 顆","先試著從角落開始","同一顆點兩次等於沒點"],
+  build(){
+   const st=Array(9).fill(1),cells=[];
+   const press=i=>{const r=Math.floor(i/3),c=i%3;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{
+     const rr=r+dr,cc=c+dc;if(rr>=0&&rr<3&&cc>=0&&cc<3){const j=rr*3+cc;st[j]^=1}})};
+   do{for(let k=0;k<8;k++)press(Math.floor(Math.random()*9))}while(st.every(v=>v));
+   const draw=()=>cells.forEach((o,i)=>o.set(st[i]?"💡":"⚫"));
+   for(let i=0;i<9;i++)cells.push(add("💡",25+(i%3)*25,25+Math.floor(i/3)*22,{size:62,tap:()=>{
+     press(i);draw();if(st.every(v=>v))setTimeout(win,300)}}));
+   draw();}}
 ];
 
 function load(i){
